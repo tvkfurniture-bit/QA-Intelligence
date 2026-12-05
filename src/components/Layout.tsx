@@ -235,7 +235,7 @@ export const WorkspaceLayout: React.FC<WorkspaceShellProps> = ({ mode, title, un
   const navigate = useNavigate();
 
   const orgLinks: NavLinkItem[] = [
-    { to: '/app/dashboard', label: 'Overview', icon: LayoutDashboard },
+    { to: '/app/dashboard', label: 'Overview', icon: LayoutDashboard }, // <--- Overview must be first
     { to: '/app/projects', label: 'Projects & ITPs', icon: FolderKanban },
     { to: '/app/checklists', label: 'Checklists', icon: ClipboardCheck },
     { to: '/app/documents', label: 'Docs & MTCs', icon: FileText },
