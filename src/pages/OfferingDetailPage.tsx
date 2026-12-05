@@ -20,23 +20,30 @@ export const OfferingDetailPage: React.FC = () => {
       .getPublicPlans()
       .then((res) => {
         if (!active) return;
-        if (Array.isArray(res.plans) && res.plans.length > 0) {
-          setPlans(res.plans.filter((p) => isTruthyCell(p.active)));
-          setTaxPct(res.tax_pct ?? APP_CONFIG.DEFAULT_TAX_PCT);
+        if (Array.isArray(res.plans)) {
+          const activePlans = res.plans.filter((p) => isTruthyCell(p.active));
+          if (activePlans.length > 0) {
+            setPlans(activePlans);
+            setTaxPct(res.tax_pct ?? APP_CONFIG.DEFAULT_TAX_PCT);
+          }
         }
       })
       .catch(() => {
-        // Fallback cleanly to reference catalog
+        // Fallback cleanly to reference catalog if network fails
+      })
+      .finally(() => {
+        // No-op
       });
     return () => {
       active = false;
     };
   }, []);
 
-  const offering = useMemo(
-    () => plans.find((p) => p.plan_code === planCode) || plans[0],
-    [plans, planCode]
-  );
+  const offering: PlanOffering = useMemo(() => {
+    const matched = plans.find((p) => p.plan_code === planCode);
+    if (matched) return matched;
+    return plans.length > 0 ? plans[0] : REFERENCE_PLANS_CATALOG[0];
+  }, [plans, planCode]);
 
   const related = useMemo(
     () => plans.filter((p) => p.plan_code !== offering.plan_code),
