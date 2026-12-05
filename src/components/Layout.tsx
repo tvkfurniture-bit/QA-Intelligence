@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   Linkedin,
   LogOut,
+  LucideIcon,
   Menu,
   Settings,
   ShieldAlert,
@@ -214,6 +215,13 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
   );
 };
 
+interface NavLinkItem {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  badge?: number;
+}
+
 interface WorkspaceShellProps {
   mode: 'org' | 'admin';
   title: string;
@@ -226,7 +234,7 @@ export const WorkspaceLayout: React.FC<WorkspaceShellProps> = ({ mode, title, un
   const { user, org, logout } = useAuth();
   const navigate = useNavigate();
 
-  const orgLinks = [
+  const orgLinks: NavLinkItem[] = [
     { to: '/app/dashboard', label: 'Overview', icon: LayoutDashboard },
     { to: '/app/projects', label: 'Projects & ITPs', icon: FolderKanban },
     { to: '/app/checklists', label: 'Checklists', icon: ClipboardCheck },
@@ -239,7 +247,7 @@ export const WorkspaceLayout: React.FC<WorkspaceShellProps> = ({ mode, title, un
     { to: '/app/support', label: 'Profile & Support', icon: HelpCircle }
   ];
 
-  const adminLinks = [
+  const adminLinks: NavLinkItem[] = [
     { to: '/admin/dashboard', label: 'Admin Overview', icon: LayoutDashboard },
     { to: '/admin/leads', label: 'Leads & Campaigns', icon: Activity },
     { to: '/admin/customers', label: 'Organisations', icon: Building2 },
@@ -249,7 +257,7 @@ export const WorkspaceLayout: React.FC<WorkspaceShellProps> = ({ mode, title, un
     { to: '/admin/settings', label: 'Audit & Settings', icon: Settings }
   ];
 
-  const links = mode === 'admin' ? adminLinks : orgLinks;
+  const links: NavLinkItem[] = mode === 'admin' ? adminLinks : orgLinks;
 
   const handleLogout = async () => {
     await logout();
