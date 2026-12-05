@@ -103,15 +103,15 @@ export const ProjectsChecklistsPage: React.FC<{ initialTab?: 'projects' | 'check
       const [pRes, cRes] = await Promise.all([api.listProjects(), api.listChecklists()]);
       setProjects(pRes.projects);
       setChecklists(cRes.checklists);
-      if (pRes.projects.length > 0 && !selectedProjectId) {
-        setSelectedProjectId(pRes.projects[0].project_id);
+      if (pRes.projects.length > 0) {
+        setSelectedProjectId((prev) => prev || pRes.projects[0].project_id);
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to load projects and checklists.');
     } finally {
       setLoading(false);
     }
-  }, [selectedProjectId]);
+  }, []);
 
   useEffect(() => {
     void loadBaseData();
@@ -189,6 +189,14 @@ export const ProjectsChecklistsPage: React.FC<{ initialTab?: 'projects' | 'check
   };
 
   // ---------------- Checklist Handlers ----------------
+  const updateChecklistRow = <K extends keyof ChecklistLineItem>(
+    index: number,
+    key: K,
+    value: ChecklistLineItem[K]
+  ) => {
+    setChkItems((prev) => prev.map((row, idx) => (idx === index ? { ...row, [key]: value } : row)));
+  };
+
   const openNewChecklist = () => {
     setEditingChecklistId('');
     setChkTitle('');
@@ -841,11 +849,7 @@ export const ProjectsChecklistsPage: React.FC<{ initialTab?: 'projects' | 'check
                       <input
                         className="input"
                         value={row.item}
-                        onChange={(e) => {
-                          const next = [...chkItems];
-                          next[idx].item = e.target.value;
-                          setChkItems(next);
-                        }}
+                        onChange={(e) => updateChecklistRow(idx, 'item', e.target.value)}
                         placeholder="Root gap alignment"
                       />
                     </div>
@@ -854,11 +858,7 @@ export const ProjectsChecklistsPage: React.FC<{ initialTab?: 'projects' | 'check
                       <input
                         className="input"
                         value={row.specification}
-                        onChange={(e) => {
-                          const next = [...chkItems];
-                          next[idx].specification = e.target.value;
-                          setChkItems(next);
-                        }}
+                        onChange={(e) => updateChecklistRow(idx, 'specification', e.target.value)}
                         placeholder="2.0 mm ± 0.5 mm"
                       />
                     </div>
@@ -867,11 +867,7 @@ export const ProjectsChecklistsPage: React.FC<{ initialTab?: 'projects' | 'check
                       <input
                         className="input mono"
                         value={row.observed_value}
-                        onChange={(e) => {
-                          const next = [...chkItems];
-                          next[idx].observed_value = e.target.value;
-                          setChkItems(next);
-                        }}
+                        onChange={(e) => updateChecklistRow(idx, 'observed_value', e.target.value)}
                         placeholder="2.1 mm"
                       />
                     </div>
@@ -882,11 +878,9 @@ export const ProjectsChecklistsPage: React.FC<{ initialTab?: 'projects' | 'check
                           className="select"
                           style={{ flex: 1 }}
                           value={row.result}
-                          onChange={(e) => {
-                            const next = [...chkItems];
-                            next[idx].result = e.target.value as ChecklistLineItem['result'];
-                            setChkItems(next);
-                          }}
+                          onChange={(e) =>
+                            updateChecklistRow(idx, 'result', e.target.value as ChecklistLineItem['result'])
+                          }
                         >
                           <option value="PASS">PASS</option>
                           <option value="FAIL">FAIL</option>
