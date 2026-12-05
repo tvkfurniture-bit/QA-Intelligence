@@ -26,6 +26,14 @@ import {
   useToast
 } from '../components/UI';
 
+function getLocalTodayYmd(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export const NcrPunchPage: React.FC = () => {
   const { isApprover, isViewer } = useAuth();
   const { showToast } = useToast();
@@ -77,21 +85,21 @@ export const NcrPunchPage: React.FC = () => {
       setProjects(pRes.projects);
       setItems(nRes.items);
       setDocuments(dRes.documents);
-      if (pRes.projects.length > 0 && !projectId) {
-        setProjectId(pRes.projects[0].project_id);
+      if (pRes.projects.length > 0) {
+        setProjectId((prev) => prev || pRes.projects[0].project_id);
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to load NCR & Punch items.');
     } finally {
       setLoading(false);
     }
-  }, [projectId]);
+  }, []);
 
   useEffect(() => {
     void loadData();
   }, [loadData]);
 
-  const todayYmd = new Date().toISOString().substring(0, 10);
+  const todayYmd = getLocalTodayYmd();
 
   const filteredItems = useMemo(
     () =>
