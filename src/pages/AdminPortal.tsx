@@ -64,6 +64,14 @@ type AdminTab =
   | 'automation'
   | 'settings';
 
+function getLocalTodayYmd(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export const AdminPortalPage: React.FC<{ initialTab?: AdminTab }> = ({ initialTab = 'overview' }) => {
   const { showToast } = useToast();
 
@@ -141,7 +149,7 @@ export const AdminPortalPage: React.FC<{ initialTab?: AdminTab }> = ({ initialTa
   const [expCategory, setExpCategory] = useState<ExpenseCategory>('ONBOARDING');
   const [expDesc, setExpDesc] = useState('');
   const [expAmount, setExpAmount] = useState(0);
-  const [expDate, setExpDate] = useState(() => new Date().toISOString().substring(0, 10));
+  const [expDate, setExpDate] = useState(getLocalTodayYmd);
   const [expOrgId, setExpOrgId] = useState('');
   const [savingExp, setSavingExp] = useState(false);
 
@@ -192,15 +200,15 @@ export const AdminPortalPage: React.FC<{ initialTab?: AdminTab }> = ({ initialTa
       setTickets(slRes.tickets);
       setLogs(slRes.logs);
       setNotifications(nRes.notifications);
-      if (orgRes.organisations.length > 0 && !newInvOrgId) {
-        setNewInvOrgId(orgRes.organisations[0].org_id);
+      if (orgRes.organisations.length > 0) {
+        setNewInvOrgId((prev) => prev || orgRes.organisations[0].org_id);
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to load Admin Command Centre.');
     } finally {
       setLoading(false);
     }
-  }, [newInvOrgId]);
+  }, []);
 
   useEffect(() => {
     void loadAll();
