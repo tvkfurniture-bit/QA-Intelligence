@@ -50,14 +50,17 @@ function usePublicPlans(): { plans: PlanOffering[]; taxPct: number; isLive: bool
       .getPublicPlans()
       .then((res) => {
         if (!active) return;
-        if (Array.isArray(res.plans) && res.plans.length > 0) {
-          setPlans(res.plans.filter((p) => isTruthyCell(p.active)));
-          setTaxPct(res.tax_pct ?? APP_CONFIG.DEFAULT_TAX_PCT);
-          setIsLive(true);
+        if (Array.isArray(res.plans)) {
+          const activePlans = res.plans.filter((p) => isTruthyCell(p.active));
+          if (activePlans.length > 0) {
+            setPlans(activePlans);
+            setTaxPct(res.tax_pct ?? APP_CONFIG.DEFAULT_TAX_PCT);
+            setIsLive(true);
+          }
         }
       })
       .catch(() => {
-        // Keep reference catalog if backend is temporarily unreachable
+        // Retain fallback reference catalog if backend is unreachable
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -496,10 +499,12 @@ export const PricingPage: React.FC = () => {
   const [months, setMonths] = useState<number>(1);
   const [packages, setPackages] = useState<number>(1);
 
-  const selectedPlan = useMemo(
-    () => plans.find((p) => p.plan_code === selectedCode) || plans[0],
-    [plans, selectedCode]
-  );
+  // Guarantee selectedPlan is never undefined even if catalog payload is empty
+  const selectedPlan: PlanOffering = useMemo(() => {
+    const found = plans.find((p) => p.plan_code === selectedCode);
+    if (found) return found;
+    return plans.length > 0 ? plans[0] : REFERENCE_PLANS_CATALOG[0];
+  }, [plans, selectedCode]);
 
   const estimate = useMemo(
     () => calculateBillingEstimate(selectedPlan, months, packages, 0, taxPct),
