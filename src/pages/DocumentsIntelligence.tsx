@@ -85,15 +85,15 @@ export const DocumentsIntelligencePage: React.FC<{ initialTab?: 'documents' | 'i
       setProjects(pRes.projects);
       setDocuments(dRes.documents);
       setBenchmarks(bRes);
-      if (pRes.projects.length > 0 && !selectedProjectId) {
-        setSelectedProjectId(pRes.projects[0].project_id);
+      if (pRes.projects.length > 0) {
+        setSelectedProjectId((prev) => prev || pRes.projects[0].project_id);
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to load documents & benchmarks.');
     } finally {
       setLoading(false);
     }
-  }, [selectedProjectId]);
+  }, []);
 
   useEffect(() => {
     void loadAll();
